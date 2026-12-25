@@ -36,6 +36,17 @@ service MeshCoreDaemon {
   // stored raw packets; optionally with extra (e.g. retired) channel secrets.
   rpc BackfillMessageChannels(BackfillMessageChannelsRequest) returns (BackfillMessageChannelsResponse);
 
+  // Server-side user preferences (survive a browser reset or a new device)
+  rpc ListFavorites(Empty) returns (ListFavoritesResponse);
+  rpc SetFavorite(SetFavoriteRequest) returns (CommandResult);
+
+  // Remote administration of repeaters and room servers. Repeater commands
+  // are CLI lines; the reply arrives as an ordinary contact message with
+  // txt_type CLI_DATA and is recorded by the daemon like any other message.
+  rpc SendRepeaterCommand(SendRepeaterCommandRequest) returns (CommandResult);
+  rpc RoomLogin(RoomLoginRequest) returns (CommandResult);
+  rpc RoomLogout(RoomLogoutRequest) returns (CommandResult);
+
   // Packet log & statistics
   rpc QueryPackets(QueryPacketsRequest) returns (QueryPacketsResponse);
   rpc GetPacketStats(PacketStatsRequest) returns (PacketStatsResponse);
@@ -268,6 +279,29 @@ message ChannelInfo {
 
 message ListChannelsResponse {
   repeated ChannelInfo channels = 1;
+}
+
+message ListFavoritesResponse {
+  repeated string public_keys = 1;
+}
+
+message SetFavoriteRequest {
+  string public_key = 1; // full stored contact key
+  bool favorite = 2;
+}
+
+message SendRepeaterCommandRequest {
+  string public_key = 1; // full stored contact key of a repeater or room server
+  string command = 2;    // CLI command line, e.g. "status"
+}
+
+message RoomLoginRequest {
+  string public_key = 1; // full stored contact key of the room server
+  string password = 2;
+}
+
+message RoomLogoutRequest {
+  string public_key = 1;
 }
 
 message ChannelSecret {
