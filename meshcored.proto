@@ -182,6 +182,11 @@ message MessageRecord {
   // how channel_id was determined: "slot" (device slot when recorded),
   // "decrypted" (proven from the raw packet), "inferred" (slot's current channel)
   string channel_source = 16;
+  // author of a signed post (txt_type 2, e.g. a room server post): the first
+  // 4 bytes of their public key, hex. Empty for plain messages.
+  string sender_prefix = 17;
+  // contact name for sender_prefix when the daemon knows the contact.
+  string sender_name = 18;
 }
 
 message ListMessagesResponse {
