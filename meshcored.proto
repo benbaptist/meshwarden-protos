@@ -187,6 +187,13 @@ message MessageRecord {
   string sender_prefix = 17;
   // contact name for sender_prefix when the daemon knows the contact.
   string sender_name = 18;
+  // radio metadata of the packet that delivered the message: RSSI, the route
+  // as a JSON list of hop hashes, the hash width used on that route (1, 2 or
+  // 4 bytes per hop; -1 for a direct message), and the ack round-trip time.
+  double rssi = 19;
+  string path = 20;
+  int32 path_hash_mode = 21;
+  double trip_ms = 22;
 }
 
 message ListMessagesResponse {
@@ -215,6 +222,11 @@ message PacketRecord {
   string path = 9; // JSON list of hop hashes
   uint32 payload_len = 10;
   string payload_hex = 11;
+  // bytes per hop hash in `path` (1, 2 or 4); 0 when unknown
+  uint32 path_hash_size = 12;
+  string transport_code = 13; // hex, empty when the packet carried none
+  string scope = 14;          // scope name for a scoped transport, else empty
+  uint32 payload_ver = 15;
 }
 
 message QueryPacketsResponse {
